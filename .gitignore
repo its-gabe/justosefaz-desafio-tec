@@ -26,6 +26,11 @@ pnpm-debug.log*
 .env.*
 !.env.example
 
+# Personal challenge source files
+/SKILL (1).md
+/proposta.md
+/proposta.md.txt
+
 # Local data and tooling
 postgres_data/
 .DS_Store
