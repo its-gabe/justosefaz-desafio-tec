@@ -19,16 +19,21 @@ services:
     build:
       context: ./backend
     working_dir: /app
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
     volumes:
       - ./backend:/app
     environment:
       APP_ENV: ${APP_ENV:-development}
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-payflow}:${POSTGRES_PASSWORD:-payflow}@db:5432/${POSTGRES_DB:-payflow}
+      PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:8000}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
       PAGSMILE_BASE_URL: ${PAGSMILE_BASE_URL:-https://gateway-test.pagsmile.com}
       PAGSMILE_APP_ID: ${PAGSMILE_APP_ID:-}
       PAGSMILE_SECURITY_KEY: ${PAGSMILE_SECURITY_KEY:-}
       PAGSMILE_WEBHOOK_SECRET: ${PAGSMILE_WEBHOOK_SECRET:-}
+      PAGSMILE_TIMEOUT_SECONDS: ${PAGSMILE_TIMEOUT_SECONDS:-15}
+      PAGSMILE_SIGNATURE_TOLERANCE_SECONDS: ${PAGSMILE_SIGNATURE_TOLERANCE_SECONDS:-300}
     ports:
       - "8000:8000"
     depends_on:
