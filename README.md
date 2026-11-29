@@ -22,6 +22,16 @@ A integracao ainda nao esta implementada. As decisoes e pontos que precisam ser
 confirmados na documentacao oficial estao em
 [`docs/gateway-integration-notes.md`](docs/gateway-integration-notes.md).
 
+## Fluxo de branches
+
+- `main`: branch estavel para demonstracao.
+- `dev/testes`: branch de desenvolvimento e validacao incremental.
+- `feature/*`: branches curtas criadas a partir de `dev/testes`.
+- Pull Requests devem ser usados para revisar mudancas antes de chegar em
+  `main`.
+
+O CI roda em `main`, `dev/testes` e em Pull Requests.
+
 ## Stack
 
 - **Backend:** Python 3.12+, FastAPI, Pydantic Settings, SQLAlchemy 2.x,
