@@ -1,0 +1,75 @@
+# Desafio técnico — Desenvolvedor Full Stack Júnior
+
+## 1. Objetivo
+
+O objetivo deste desafio é avaliar suas habilidades de desenvolvimento Full Stack, organização de código, integração com APIs externas, resolução de problemas e capacidade de desenvolver uma aplicação funcional.
+
+Você terá liberdade para definir a ideia, a finalidade e as funcionalidades da aplicação. Queremos avaliar também sua criatividade e autonomia durante o desenvolvimento.
+
+Não existe uma linguagem de programação obrigatória. Utilize as linguagens, frameworks e tecnologias com as quais você se sente mais confortável.
+
+## 2. Proposta do desafio
+
+Desenvolva uma aplicação Full Stack que possua uma funcionalidade de pagamento integrada a pelo menos um dos gateways indicados abaixo.
+
+A aplicação poderá ser uma loja virtual, plataforma de serviços, sistema de pedidos, plataforma de produtos digitais ou qualquer outra solução proposta por você.
+
+A escolha do projeto, da identidade visual e das regras de negócio ficará a seu critério.
+
+## 3. Integração obrigatória
+
+É obrigatório utilizar pelo menos um dos seguintes gateways de pagamentos:
+
+- **Juntos Se Faz:** [https://www.juntosefaz.com.br/gateway](https://www.juntosefaz.com.br/gateway)
+- **Pagsmile:** [https://www.pagsmile.com/](https://www.pagsmile.com/)
+
+
+O candidato terá liberdade para escolher o gateway com o qual deseja trabalhar, devendo consultar a documentação disponibilizada pela respectiva plataforma e realizar a integração de forma autônoma.
+
+A integração deverá ser realizada em ambiente de testes (Sandbox/Staging), sem movimentação de dinheiro real.
+
+
+## 4. Requisitos mínimos
+
+### Front-end
+
+- Interface funcional e responsiva.
+- Formulário para iniciar uma transação.
+- Exibição do status do pagamento.
+- Tratamento de erros e feedback visual ao usuário.
+
+### Back-end
+
+- Desenvolvimento de uma API.
+- Integração com pelo menos um dos gateways indicados.
+- Criação e consulta de pagamentos.
+- Persistência de dados em um banco de dados.
+- Validação dos dados recebidos.
+- Tratamento de erros e exceções.
+- Armazenamento seguro das credenciais de integração.
+
+## 5. Liberdade tecnológica
+
+A escolha das tecnologias será inteiramente do candidato, incluindo:
+
+- Linguagens de programação.
+- Frameworks e bibliotecas.
+- Banco de dados.
+- Arquitetura da aplicação.
+- Identidade visual.
+- Regras de negócio.
+
+Não será concedida preferência a uma tecnologia ou gateway específico.
+
+## 6. Diferenciais
+
+Os seguintes itens são opcionais, mas serão considerados positivamente durante a avaliação:
+
+- Autenticação de usuários.
+- Histórico de transações.
+- Integração com webhooks, caso disponibilizados pelo gateway.
+- Testes automatizados.
+- Docker e Docker Compose.
+- Deploy da aplicação.
+- Boas práticas de segurança.
+- Documentação da API.
