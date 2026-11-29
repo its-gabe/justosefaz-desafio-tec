@@ -8,10 +8,10 @@ negocio ao contrato do gateway:
 ```text
 frontend -> API propria -> services -> repositories -> PostgreSQL
                          |
-                         +-> gateway adapter -> Pagsmile sandbox
+                         +-> gateway adapter -> Juntos Se Faz staging
 ```
 
-O frontend nunca conhece credenciais nem chama a Pagsmile diretamente.
+O frontend nunca conhece credenciais nem chama o gateway diretamente.
 
 ## Limites
 
@@ -32,7 +32,8 @@ O frontend nunca conhece credenciais nem chama a Pagsmile diretamente.
 3. Criar uma tentativa de pagamento com chave de idempotencia.
 4. Enviar o pagamento para o gateway em sandbox.
 5. Persistir o identificador e o status externo sem dados sensiveis.
-6. Atualizar o status por webhook ou consulta, conforme o suporte documentado.
+6. Atualizar o status por consulta, porque o staging documentado e simulado e
+   nao descreve uma entrega externa de webhook para pagamentos.
 7. Exibir o status local no frontend.
 
 ## Dados

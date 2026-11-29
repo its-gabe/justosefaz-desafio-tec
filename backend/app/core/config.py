@@ -8,6 +8,9 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://payflow:payflow@localhost:5432/payflow"
     public_api_url: str = "http://localhost:8000"
     frontend_url: str = "http://localhost:3000"
+    juntosefaz_base_url: str = "https://www.juntosefaz.com.br/gateway/api/v1"
+    juntosefaz_api_token: SecretStr = SecretStr("")
+    juntosefaz_timeout_seconds: float = 15.0
     pagsmile_base_url: str = "https://gateway-test.pagsmile.com"
     pagsmile_app_id: str = ""
     pagsmile_security_key: SecretStr = SecretStr("")

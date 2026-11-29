@@ -13,15 +13,15 @@ produto -> pedido -> pagamento em sandbox -> persistencia -> status -> dashboard
 ## Status atual
 
 - Fase 0 concluida: proposta de produto e escopo inicial definidos.
-- Gateway principal escolhido para o MVP: Pagsmile, em ambiente de testes.
+- Gateway principal escolhido para o MVP: Juntos Se Faz, em ambiente staging.
 - Fases 1 a 5 iniciadas: dominio persistido, API de pedidos e pagamentos,
-  adaptador Pagsmile, webhook assinado e checkout responsivo.
+  adaptador Juntos Se Faz e checkout responsivo.
 - Nenhuma credencial de gateway deve ser versionada.
 
-O adaptador usa o fluxo de checkout documentado da Pagsmile (`/trade/create`),
-consulta (`/trade/query`) e notificacao assinada. A validacao ponta a ponta
-depende de credenciais de sandbox e de uma URL publica para o webhook. As
-decisoes e limitacoes estao em
+O adaptador usa a API REST staging documentada da Juntos Se Faz
+(`/payments` e consulta por referencia). O ambiente e simulado e nao persiste
+recursos no provedor; a aplicacao persiste pedidos, pagamentos e eventos no
+PostgreSQL. As decisoes e limitacoes estao em
 [`docs/gateway-integration-notes.md`](docs/gateway-integration-notes.md).
 
 ## Fluxo de branches
@@ -94,7 +94,22 @@ demonstracao.
 
 ### Executar sem Docker
 
-Backend:
+#### Usar o PostgreSQL instalado no Windows
+
+O backend ja esta preparado para usar PostgreSQL por `DATABASE_URL`. O arquivo
+`.env` local foi preparado com a conexao para o usuario `postgres`; substitua
+`REPLACE_WITH_YOUR_POSTGRES_PASSWORD` pela senha definida na instalacao do
+PostgreSQL. Se a senha tiver caracteres reservados em uma URL, como `@`, `:`,
+`/` ou `#`, aplique URL-encoding nela.
+
+Essa configuracao usa o banco padrao `postgres` e a porta `5432`. Caso o
+servico esteja usando outra porta ou outro banco, ajuste a URL:
+
+```text
+DATABASE_URL=postgresql+asyncpg://postgres:SENHA@127.0.0.1:5432/postgres
+```
+
+Depois, instale as dependencias e aplique a migration:
 
 ```bash
 cd backend
@@ -102,8 +117,14 @@ python -m venv .venv
 # Windows PowerShell: .venv\Scripts\Activate.ps1
 # Git Bash: source .venv/Scripts/activate
 pip install -e ".[dev]"
+python -m alembic upgrade head
 uvicorn app.main:app --reload
 ```
+
+A migration cria as tabelas e insere os tres produtos de demonstracao. Para
+confirmar a persistencia, acesse `http://localhost:8000/api/v1/products` e
+depois crie um pedido pela interface ou pela documentacao em
+`http://localhost:8000/docs`.
 
 Frontend, em outro terminal:
 
@@ -115,16 +136,34 @@ npm run dev
 
 O banco local ainda precisa estar disponivel para as etapas de persistencia.
 
+### Configurar a Juntos Se Faz
+
+Crie uma conta em [Minha conta](https://www.juntosefaz.com.br/gateway/conta),
+ative o acesso ao staging e copie o token de acesso. Preencha as credenciais
+somente no arquivo `.env` local:
+
+```dotenv
+JUNTOSEFAZ_BASE_URL=https://www.juntosefaz.com.br/gateway/api/v1
+JUNTOSEFAZ_API_TOKEN=seu_token_de_staging
+```
+
+O staging aceita `Authorization: Bearer SEU_TOKEN` e opera somente com dados
+ficticios. A API documenta que os recursos nao sao persistidos no provedor e
+que o codigo Pix retornado nao pode ser pago. Por isso, a consulta do status
+no MVP e uma reconciliacao da resposta staging, enquanto a fonte de verdade
+continua sendo o banco da aplicacao.
+
+Referencia: [Juntos Se Faz - documentacao do Gateway](https://www.juntosefaz.com.br/gateway/docs)
+
 ### Endpoints principais
 
 - `GET /api/v1/products`: catalogo ativo.
 - `POST /api/v1/orders`: cria pedido e calcula o total no backend.
 - `GET /api/v1/orders/{order_id}`: consulta pedido.
-- `POST /api/v1/payments`: cria tentativa Pagsmile. Envie
+- `POST /api/v1/payments`: cria tentativa Juntos Se Faz. Envie
   `Idempotency-Key` no header.
 - `GET /api/v1/payments/{payment_id}`: consulta pagamento local.
 - `POST /api/v1/payments/{payment_id}/sync`: consulta o status no gateway.
-- `POST /api/v1/webhooks/pagsmile`: recebe notificacoes assinadas.
 - `GET /api/v1/dashboard/summary`: indicadores basicos e atividade recente.
 
 Sem credenciais de sandbox, uma tentativa de pagamento retorna `503` e fica
@@ -156,8 +195,7 @@ npm run build
 
 ## Proximos passos
 
-1. Configurar credenciais reais de sandbox e validar `/trade/create` e
-   `/trade/query` com a conta de teste.
-2. Publicar uma URL HTTPS para o webhook e confirmar as reentregas da Pagsmile.
+1. Confirmar uma chamada `POST /payments` com o token de staging.
+2. Validar a reconciliacao por `GET /payments/{id}` e por referencia.
 3. Adicionar filtros de periodo e graficos ao dashboard.
 4. Preparar deploy e um roteiro de demonstracao sem dinheiro real.

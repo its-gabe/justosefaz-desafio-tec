@@ -10,7 +10,7 @@ from app.integrations.gateways import (
     PaymentGateway,
     PaymentGatewayError,
     PaymentGatewayRequest,
-    map_pagsmile_status,
+    map_payment_status,
 )
 from app.models import OrderStatus, Payment, PaymentEvent, PaymentStatus
 from app.repositories import (
@@ -104,7 +104,7 @@ async def create_payment(
         payment.gateway_payment_id = result.external_id
         payment.external_status = result.external_status
         payment.checkout_url = result.checkout_url
-        apply_payment_status(payment, map_pagsmile_status(result.external_status))
+        apply_payment_status(payment, map_payment_status(result.external_status))
     except PaymentGatewayError:
         payment.status = PaymentStatus.FAILED.value
         session.add(
@@ -161,7 +161,7 @@ async def sync_payment(
         # The create request uses the local payment UUID as out_trade_no, so a
         # timeout can still be reconciled without creating a second attempt.
         result = await gateway.query_payment(merchant_reference=str(payment.id))
-    new_status = map_pagsmile_status(result.external_status)
+    new_status = map_payment_status(result.external_status)
     previous_status = payment.status
     if result.external_id != str(payment.id):
         payment.gateway_payment_id = result.external_id
