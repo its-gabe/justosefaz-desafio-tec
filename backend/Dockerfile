@@ -5,6 +5,8 @@ WORKDIR /app
 COPY pyproject.toml .
 COPY app ./app
 COPY tests ./tests
+COPY alembic.ini .
+COPY alembic ./alembic
 
 RUN pip install --no-cache-dir -e ".[dev]"
 

@@ -1,4 +1,4 @@
-# Arquitetura inicial
+# Arquitetura do MVP
 
 ## Objetivo
 
@@ -37,7 +37,11 @@ O frontend nunca conhece credenciais nem chama a Pagsmile diretamente.
 
 ## Dados
 
-O modelo inicial tera `products`, `orders`, `order_items`, `payments` e
+O modelo inicial tem `products`, `orders`, `order_items`, `payments` e
 `payment_events`. Valores monetarios usam `NUMERIC` no PostgreSQL e `Decimal` no
 Python. O estado local e a fonte de verdade da aplicacao; o gateway e uma
 dependencia externa.
+
+As chaves de idempotencia de pagamento e as chaves derivadas do corpo bruto do
+webhook sao unicas no banco. Isso evita criar cobrancas duplicadas ou aplicar
+duas vezes a mesma notificacao.

@@ -1,6 +1,7 @@
 # Notas de integracao: Pagsmile
 
-Status: reconhecimento inicial da Fase 0.
+Status: adaptador implementado; validacao externa pendente de credenciais de
+sandbox e URL publica para notificacoes.
 
 O gateway principal do MVP sera a Pagsmile porque a documentacao publica
 apresenta ambiente de testes, fluxo de payin e consulta de transacao. A
@@ -32,6 +33,41 @@ antes de liberar o fluxo.
 - A Pagsmile documenta, entre outros, os status `INITIAL`, `PROCESSING`,
   `SUCCESS`, `REFUSED`, `CANCEL` e `EXPIRED`.
 
+## Contrato usado pelo adaptador
+
+O backend envia para `POST /trade/create` somente dados do pedido local e os
+campos documentados pela Pagsmile:
+
+```json
+{
+  "app_id": "configured-on-server",
+  "out_trade_no": "local-payment-uuid",
+  "notify_url": "https://public-api.example/api/v1/webhooks/pagsmile",
+  "timestamp": "yyyy-MM-dd HH:mm:ss",
+  "subject": "Pedido PayFlow local-order-uuid",
+  "order_amount": "49.90",
+  "order_currency": "BRL",
+  "content": "Pagamento do pedido local-order-uuid",
+  "buyer_id": "payflow-local-order-uuid",
+  "trade_type": "WEB",
+  "return_url": "https://frontend.example",
+  "method": "PIX"
+}
+```
+
+`method` e o objeto `customer` sao enviados somente quando preenchidos pelo
+checkout. O valor monetario e formatado no backend a partir de
+`Order.total_amount`; o frontend nunca envia o total para a Pagsmile.
+
+Em sucesso, o adaptador exige `code=10000` e `trade_no`. Guarda localmente
+somente a referencia externa, o status, a URL de checkout e um subconjunto
+seguro da resposta. A consulta usa `POST /trade/query` com `trade_no` e
+atualiza o registro local sem permitir regressao de um pagamento aprovado.
+
+O contrato interno esta em
+`backend/app/integrations/gateways/base.py`; a implementacao Pagsmile esta em
+`backend/app/integrations/gateways/pagsmile.py`.
+
 ## Decisoes do MVP
 
 - Manter as credenciais exclusivamente no backend por variaveis de ambiente.
@@ -51,18 +87,30 @@ antes de liberar o fluxo.
 - Tratar status ainda nao mapeado como erro de integracao, sem marcar o
   pagamento como aprovado.
 
-## Pendencias antes do adaptador
+## Webhook e seguranca
+
+O endpoint `POST /api/v1/webhooks/pagsmile`:
+
+1. valida o header `Pagsmile-Signature` antes de interpretar o JSON;
+2. usa o corpo HTTP bruto no HMAC-SHA256 com `PAGSMILE_WEBHOOK_SECRET` (ou a
+   security key como fallback);
+3. valida `t` e `v2`, com tolerancia configuravel;
+4. localiza o pagamento por `trade_no` ou `out_trade_no`;
+5. registra o evento por hash do corpo e ignora reentregas;
+6. aplica somente transicoes permitidas.
+
+O payload armazenado em `payment_events` e filtrado para nao guardar dados
+desnecessarios do cliente ou do provedor.
+
+## Pendencias para validacao externa
 
 1. Obter `app_id` e `security_key` de sandbox.
-2. Confirmar a resposta completa de `POST /trade/create` e o campo de URL ou
-   instrucoes de checkout retornado para o cliente.
-3. Confirmar quais metodos de pagamento estao habilitados para a conta de
+2. Confirmar quais metodos de pagamento estao habilitados para a conta de
    teste.
-4. Confirmar o formato final de sucesso da notificacao e o comportamento de
-   reentrega.
-5. Implementar validacao de assinatura usando o corpo HTTP bruto e testes com
-   fixtures sem credenciais reais.
-6. Definir a URL publica do webhook para a demonstracao.
+3. Confirmar o formato final de sucesso da notificacao e o comportamento de
+   reentrega com uma transacao de teste.
+4. Definir uma URL HTTPS publica para o webhook da demonstracao.
 
 Nenhuma dessas pendencias deve ser preenchida por suposicao ou por uma resposta
-copiada de outro gateway.
+copiada de outro gateway. Os testes automatizados usam mocks e nao movimentam
+dinheiro.
