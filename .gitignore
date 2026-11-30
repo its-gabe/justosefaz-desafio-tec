@@ -10,6 +10,7 @@ ENV/
 .pytest_cache/
 .ruff_cache/
 *.egg-info/
+email-entrega.md
 
 # Node
 node_modules/
@@ -32,6 +33,7 @@ pnpm-debug.log*
 /PROXIMOS_PASSOS.md
 /proposta.md
 /proposta.md.txt
+/PROXIMOS_PASSOS.md
 
 # Local data and tooling
 postgres_data/

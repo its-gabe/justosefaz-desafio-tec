@@ -121,7 +121,7 @@ class Payment(Base):
     order_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("orders.id", ondelete="CASCADE"), nullable=False
     )
-    gateway: Mapped[str] = mapped_column(String(32), nullable=False, default="pagsmile")
+    gateway: Mapped[str] = mapped_column(String(32), nullable=False, default="juntosefaz")
     gateway_payment_id: Mapped[str | None] = mapped_column(String(128), nullable=True, unique=True)
     amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     method: Mapped[str] = mapped_column(String(32), nullable=False, default="checkout")

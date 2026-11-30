@@ -1,11 +1,5 @@
-import hashlib
-import hmac
-import time
-
 from httpx import AsyncClient
-from pydantic import SecretStr
 
-from app.core.config import settings
 from app.models import Product
 
 
@@ -58,38 +52,22 @@ async def test_payment_sync_updates_status(
     assert sync_response.json()["status"] == "approved"
 
 
-async def test_webhook_updates_payment_once(
+async def test_payment_approval_is_persisted_and_idempotent(
     client: AsyncClient,
     product: Product,
-    monkeypatch,
 ) -> None:
     order_id = await create_order(client, product)
-    payment_response = await client.post(
+    response = await client.post(
         "/api/v1/payments",
         json={"order_id": order_id},
-        headers={"Idempotency-Key": "payment-test-003"},
+        headers={"Idempotency-Key": "payment-test-approval"},
     )
-    payment = payment_response.json()
-    body = (
-        f'{{"trade_no":"{payment["gateway_payment_id"]}","trade_status":"SUCCESS",'
-        f'"timestamp":"{int(time.time())}"}}'
-    ).encode()
-    secret = "webhook-secret"
-    signature = hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
-    monkeypatch.setattr(settings, "pagsmile_webhook_secret", SecretStr(secret))
+    payment_id = response.json()["id"]
 
-    first_response = await client.post(
-        "/api/v1/webhooks/pagsmile",
-        content=body,
-        headers={"Pagsmile-Signature": f"t={int(time.time())},v2={signature}"},
-    )
-    second_response = await client.post(
-        "/api/v1/webhooks/pagsmile",
-        content=body,
-        headers={"Pagsmile-Signature": f"t={int(time.time())},v2={signature}"},
-    )
+    approved_response = await client.post(f"/api/v1/payments/{payment_id}/approve")
+    repeated_response = await client.post(f"/api/v1/payments/{payment_id}/approve")
 
-    assert first_response.status_code == 200
-    assert first_response.json() == {"result": "success", "duplicate": False}
-    assert second_response.status_code == 200
-    assert second_response.json() == {"result": "success", "duplicate": True}
+    assert approved_response.status_code == 200
+    assert approved_response.json()["status"] == "approved"
+    assert repeated_response.status_code == 200
+    assert repeated_response.json()["status"] == "approved"

@@ -10,6 +10,36 @@ class PaymentGatewayError(Exception):
         self.retryable = retryable
 
 
+PAYMENT_STATUS_MAP = {
+    "PENDING": "pending",
+    "INITIAL": "pending",
+    "PROCESSING": "pending",
+    "APPROVED": "approved",
+    "SUCCESS": "approved",
+    "DECLINED": "rejected",
+    "REJECTED": "rejected",
+    "REFUSED": "rejected",
+    "REFUSE_FAILED": "rejected",
+    "FAILED": "failed",
+    "CANCEL": "cancelled",
+    "CANCELED": "cancelled",
+    "CANCELLED": "cancelled",
+    "EXPIRED": "expired",
+}
+
+
+def map_payment_status(external_status: str | None) -> str:
+    if external_status is None:
+        return "pending"
+    try:
+        return PAYMENT_STATUS_MAP[external_status.upper()]
+    except KeyError as exc:
+        raise PaymentGatewayError(
+            f"Status de pagamento não mapeado: {external_status}",
+            retryable=False,
+        ) from exc
+
+
 @dataclass(frozen=True)
 class GatewayCustomer:
     name: str | None = None
@@ -45,4 +75,7 @@ class PaymentGateway(Protocol):
         external_id: str | None = None,
         merchant_reference: str | None = None,
     ) -> GatewayPaymentResult:
+        ...
+
+    async def approve_payment(self, external_id: str) -> GatewayPaymentResult:
         ...

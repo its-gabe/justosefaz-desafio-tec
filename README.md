@@ -1,101 +1,147 @@
 # PayFlow Analytics
 
-Aplicacao Full Stack para o desafio tecnico do repositorio
-`justosefaz-desafio-tec`.
+Aplicacao para venda de produtos e acompanhamento de cobrancas para pequenos
+negocios.
 
-O produto sera uma plataforma de gerenciamento de pagamentos para pequenos
-negocios. O fluxo vertical prioritario e:
-
-```text
-produto -> pedido -> pagamento em sandbox -> persistencia -> status -> dashboard
-```
-
-## Status atual
-
-- Fase 0 concluida: proposta de produto e escopo inicial definidos.
-- Gateway principal escolhido para o MVP: Pagsmile, em ambiente de testes.
-- Fases 1 a 5 iniciadas: dominio persistido, API de pedidos e pagamentos,
-  adaptador Pagsmile, webhook assinado e checkout responsivo.
-- Nenhuma credencial de gateway deve ser versionada.
-
-O adaptador usa o fluxo de checkout documentado da Pagsmile (`/trade/create`),
-consulta (`/trade/query`) e notificacao assinada. A validacao ponta a ponta
-depende de credenciais de sandbox e de uma URL publica para o webhook. As
-decisoes e limitacoes estao em
-[`docs/gateway-integration-notes.md`](docs/gateway-integration-notes.md).
-
-## Stack
-
-- **Backend:** Python 3.11+ (CI em 3.12), FastAPI, Pydantic Settings, SQLAlchemy 2.x,
-  Alembic e HTTPX.
-- **Frontend:** Next.js App Router, TypeScript e Tailwind CSS.
-- **Dados:** PostgreSQL.
-- **Execucao:** Docker Compose.
-- **Qualidade:** Pytest, Ruff e GitHub Actions.
-
-## Estrutura
+O fluxo principal e:
 
 ```text
-backend/
-  app/
-    api/
-    analytics/
-    core/
-    integrations/
-    models/
-    repositories/
-    schemas/
-    services/
-    main.py
-  alembic/
-  tests/
-frontend/
-  src/app/
-  src/lib/
-docs/
-docker-compose.yml
+produto -> pedido -> cobranca -> confirmacao -> historico -> indicadores
 ```
 
-As pastas de dominio ja aparecem na arquitetura para manter limites claros,
-mesmo antes da implementacao dos casos de uso.
+O projeto utiliza a integracao de testes da Juntos Se Faz. Nenhuma cobranca
+movimenta dinheiro real. O ambiente de testes do provedor e simulado; por isso,
+o historico da aplicacao e a referencia para acompanhar pedidos, cobrancas e
+situacoes.
 
-## Executar localmente
+Para conhecer o contexto do produto, as decisoes de arquitetura, as limitacoes
+atuais e as possibilidades de evolucao, consulte:
 
-### Opcao recomendada: Docker Compose
+[`docs/projeto.md`](docs/projeto.md)
+
+## Requisitos do desafio
+
+O desafio solicita uma aplicação Full Stack com uma funcionalidade de
+pagamento integrada a pelo menos um gateway indicado, executada em ambiente de
+testes e sem movimentação de dinheiro real.
+
+Este projeto atende aos requisitos com:
+
+- interface responsiva para iniciar uma compra e acompanhar a cobrança;
+- API para produtos, pedidos, cobranças e indicadores;
+- integração com a Juntos Se Faz em ambiente de testes;
+- criação, consulta e confirmação de cobranças;
+- persistência em banco de dados;
+- validação de dados e tratamento de erros;
+- credenciais protegidas em variáveis de ambiente;
+- histórico de situações;
+- testes automatizados;
+- Docker Compose;
+- documentação interativa da API;
+- organização em camadas e separação de ambientes por branches.
+
+O detalhamento do enunciado, das decisões tomadas e das limitações está em
+[`docs/projeto.md`](docs/projeto.md).
+
+## Funcionalidades
+
+- Catalogo de produtos e criacao de pedidos.
+- Calculo do total a partir dos valores salvos.
+- Criacao de cobrancas com protecao contra duplicidade.
+- Confirmacao de cobrancas pendentes.
+- Historico de situacoes e consultas.
+- Painel mensal com totais por situacao.
+- Grafico diario de cobrancas aprovadas, pendentes e nao aprovadas.
+- Documentacao interativa em `/docs`.
+
+## Tecnologias
+
+- Python, FastAPI, SQLAlchemy, Alembic e HTTPX.
+- Next.js, TypeScript, Tailwind CSS e Recharts.
+- PostgreSQL.
+- Docker Compose.
+- Pytest e Ruff.
+
+## Estrutura do projeto
+
+```text
+.
+├── backend/
+│   ├── app/
+│   │   ├── api/              # rotas HTTP e dependencias
+│   │   ├── core/             # configuracao e banco
+│   │   ├── integrations/     # adaptadores dos servicos externos
+│   │   ├── models/           # tabelas e entidades
+│   │   ├── repositories/      # consultas persistentes
+│   │   ├── schemas/          # formatos de entrada e saida
+│   │   ├── services/         # regras de negocio
+│   │   └── main.py           # criacao da aplicacao
+│   ├── alembic/              # historico de alteracoes do banco
+│   └── tests/                # testes automatizados
+├── frontend/
+│   └── src/
+│       ├── app/
+│       │   ├── page.tsx              # compra de produtos
+│       │   ├── dashboard/page.tsx    # indicadores
+│       │   └── approvals/page.tsx    # confirmacao de cobrancas
+│       └── lib/api.ts                # comunicacao com a aplicacao
+├── docs/
+│   ├── architecture.md
+│   ├── projeto.md
+│   └── gateway-integration-notes.md
+├── architecture.drawio       # diagrama visual da arquitetura
+├── docker-compose.yml
+├── .env.example
+└── README.md
+```
+
+O diagrama visual em [`architecture.drawio`](architecture.drawio) mostra o
+fluxo entre a pessoa usuaria, a aplicacao web, as regras de negocio, o banco
+de dados e o servico de pagamentos.
+
+## Como executar
+
+### Docker Compose
 
 1. Copie `.env.example` para `.env`.
-2. Preencha as credenciais de sandbox somente se for executar uma cobranca.
-3. Suba os servicos:
+2. Informe o token de testes da Juntos Se Faz em `JUNTOSEFAZ_API_TOKEN`.
+3. Execute:
 
 ```bash
 docker compose up --build
 ```
 
-Enderecos locais:
+Acesse:
 
-- Frontend: <http://localhost:3000>
-- API: <http://localhost:8000>
-- OpenAPI: <http://localhost:8000/docs>
-- PostgreSQL: `localhost:5432`
+- Aplicacao: <http://localhost:3000>
+- Painel: <http://localhost:3000/dashboard>
+- Aprovacoes: <http://localhost:3000/approvals>
+- Documentacao da API: <http://localhost:8000/docs>
 
-O container da API executa `alembic upgrade head` antes de iniciar o
-Uvicorn. A migration inicial cria o dominio e carrega tres produtos de
-demonstracao.
+O servico cria as tabelas e os produtos iniciais automaticamente.
 
-### Executar sem Docker
+### Execucao sem Docker
 
-Backend:
+Configure `DATABASE_URL` com o PostgreSQL local. Nesta instalacao do Windows,
+o servico utiliza a porta `5433`:
+
+```dotenv
+DATABASE_URL=postgresql+asyncpg://postgres:SENHA@127.0.0.1:5433/postgres
+```
+
+Se a senha possuir caracteres especiais, aplique URL encoding.
+
+Depois execute:
 
 ```bash
 cd backend
 python -m venv .venv
-# Windows PowerShell: .venv\Scripts\Activate.ps1
-# Git Bash: source .venv/Scripts/activate
-pip install -e ".[dev]"
-uvicorn app.main:app --reload
+python -m pip install -e ".[dev]"
+python -m alembic upgrade head
+python -m uvicorn app.main:app --reload
 ```
 
-Frontend, em outro terminal:
+Em outro terminal:
 
 ```bash
 cd frontend
@@ -103,31 +149,40 @@ npm install
 npm run dev
 ```
 
-O banco local ainda precisa estar disponivel para as etapas de persistencia.
+## Configuracao da Juntos Se Faz
 
-### Endpoints principais
+Crie uma conta em [Minha conta](https://www.juntosefaz.com.br/gateway/conta),
+ative o acesso de testes e informe o token somente no `.env`:
 
-- `GET /api/v1/products`: catalogo ativo.
-- `POST /api/v1/orders`: cria pedido e calcula o total no backend.
-- `GET /api/v1/orders/{order_id}`: consulta pedido.
-- `POST /api/v1/payments`: cria tentativa Pagsmile. Envie
-  `Idempotency-Key` no header.
-- `GET /api/v1/payments/{payment_id}`: consulta pagamento local.
-- `POST /api/v1/payments/{payment_id}/sync`: consulta o status no gateway.
-- `POST /api/v1/webhooks/pagsmile`: recebe notificacoes assinadas.
-- `GET /api/v1/dashboard/summary`: indicadores basicos e atividade recente.
+```dotenv
+JUNTOSEFAZ_BASE_URL=https://www.juntosefaz.com.br/gateway/api/v1
+JUNTOSEFAZ_API_TOKEN=seu_token_de_staging
+```
 
-Sem credenciais de sandbox, uma tentativa de pagamento retorna `503` e fica
-persistida como `failed`; a aplicacao nao simula aprovacao.
+O token nunca deve ser colocado no codigo, no frontend, em commits ou em
+capturas de tela.
 
-## Validacao
+## Principais recursos da API
+
+- `GET /api/v1/products`: lista produtos disponiveis.
+- `POST /api/v1/orders`: cria um pedido.
+- `GET /api/v1/orders/{order_id}`: consulta um pedido.
+- `POST /api/v1/payments`: cria uma cobranca.
+- `GET /api/v1/payments`: lista cobrancas.
+- `POST /api/v1/payments/{payment_id}/approve`: confirma uma cobranca de teste.
+- `POST /api/v1/payments/{payment_id}/sync`: atualiza a situacao.
+- `GET /api/v1/dashboard/summary`: retorna o resumo da operacao.
+- `GET /api/v1/dashboard/analytics?year=2026&month=11`: retorna os indicadores
+do mes e a distribuicao diaria.
+
+## Testes e validacao
 
 Backend:
 
 ```bash
 cd backend
-pytest
-ruff check .
+python -m pytest
+python -m ruff check .
 ```
 
 Frontend:
@@ -137,17 +192,5 @@ cd frontend
 npm run build
 ```
 
-## Seguranca
-
-- O frontend nunca chama o gateway diretamente.
-- Valores, status e identificadores serao validados no backend.
-- Nenhum PAN, CVV, token ou chave deve aparecer em logs, commits ou exemplos.
-- Pagamentos em sandbox nao representam movimentacao financeira real.
-
-## Proximos passos
-
-1. Configurar credenciais reais de sandbox e validar `/trade/create` e
-   `/trade/query` com a conta de teste.
-2. Publicar uma URL HTTPS para o webhook e confirmar as reentregas da Pagsmile.
-3. Adicionar filtros de periodo e graficos ao dashboard.
-4. Preparar deploy e um roteiro de demonstracao sem dinheiro real.
+As credenciais e arquivos locais nao devem ser versionados. O arquivo
+`.env.example` contem apenas valores de exemplo para orientar a configuracao.

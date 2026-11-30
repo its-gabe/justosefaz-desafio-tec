@@ -4,6 +4,11 @@ from app.integrations.gateways.base import (
     PaymentGateway,
     PaymentGatewayError,
     PaymentGatewayRequest,
+    map_payment_status,
+)
+from app.integrations.gateways.juntosefaz import (
+    JuntosSeFazGateway,
+    map_juntosefaz_status,
 )
 from app.integrations.gateways.pagsmile import (
     InvalidPagsmileSignature,
@@ -16,10 +21,13 @@ __all__ = [
     "GatewayCustomer",
     "GatewayPaymentResult",
     "InvalidPagsmileSignature",
+    "JuntosSeFazGateway",
     "PagsmileGateway",
     "PaymentGateway",
     "PaymentGatewayError",
     "PaymentGatewayRequest",
+    "map_juntosefaz_status",
     "map_pagsmile_status",
+    "map_payment_status",
     "verify_pagsmile_signature",
 ]
