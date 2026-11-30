@@ -19,6 +19,30 @@ atuais e as possibilidades de evolucao, consulte:
 
 [`docs/projeto.md`](docs/projeto.md)
 
+## Requisitos do desafio
+
+O desafio solicita uma aplicação Full Stack com uma funcionalidade de
+pagamento integrada a pelo menos um gateway indicado, executada em ambiente de
+testes e sem movimentação de dinheiro real.
+
+Este projeto atende aos requisitos com:
+
+- interface responsiva para iniciar uma compra e acompanhar a cobrança;
+- API para produtos, pedidos, cobranças e indicadores;
+- integração com a Juntos Se Faz em ambiente de testes;
+- criação, consulta e confirmação de cobranças;
+- persistência em banco de dados;
+- validação de dados e tratamento de erros;
+- credenciais protegidas em variáveis de ambiente;
+- histórico de situações;
+- testes automatizados;
+- Docker Compose;
+- documentação interativa da API;
+- organização em camadas e separação de ambientes por branches.
+
+O detalhamento do enunciado, das decisões tomadas e das limitações está em
+[`docs/projeto.md`](docs/projeto.md).
+
 ## Funcionalidades
 
 - Catalogo de produtos e criacao de pedidos.

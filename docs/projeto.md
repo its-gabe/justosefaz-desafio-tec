@@ -1,3 +1,19 @@
+## Requisitos do desafio e atendimento
+
+O enunciado solicita uma aplicação Full Stack que tenha uma funcionalidade de
+pagamento integrada a pelo menos um gateway indicado, em ambiente de
+testes, sem movimentação de dinheiro real.
+
+### Diferenciais aplicados
+
+- testes automatizados de regras, rotas e adaptador externo;
+- Docker Compose para reproduzir a aplicação;
+- documentação OpenAPI;
+- histórico de eventos e proteção contra cobranças duplicadas;
+- indicadores por situação, mês e dia;
+- separação entre compra, confirmação e análise;
+- organização por branches para desenvolvimento, validação e versão estável.
+
 ## O que foi entregue
 
 - Cadastro de pedido com total calculado no servidor.
@@ -39,6 +55,48 @@ Essa separação permite validar uma mudança no ambiente de desenvolvimento ant
 de levá-la para a versão estável. Em um cenário de produção, cada branch
 principal poderia estar ligada a um ambiente próprio por meio de CI/CD, com
 configurações, banco de dados e credenciais separados.
+
+## Desenvolvimento assistido por IA e validação humana
+
+O desenvolvimento desta solução foi realizado com apoio de Inteligência
+Artificial como ferramenta de pair programming. A IA contribuiu com a maior parte da implementação, incluindo a integração com a API da Juntos Se Faz, organização das camadas, criação de rotas, modelos e telas.
+
+O trabalho humano foi especialmente importante para:
+
+- conhecimento de conceitos, arquiteturas, tecnologias necessárias, visão de   mercado, experiência de mercado;
+- avaliar o projeto pela perspectiva de quem utilizaria a aplicação;
+- executar o fluxo completo de compra, cobrança e confirmação;
+- realizar QA e identificar problemas de funcionamento;
+- encontrar inconsistências visuais e problemas de
+  experiência de uso;
+- ajustar a navegação, os estados de carregamento, erros e telas vazias;
+- decidir pela troca da integração inicialmente considerada para a Juntos Se
+  Faz, após comparar acesso, documentação e ambiente de testes;
+- revisar a arquitetura para manter a aplicação organizada e preparada para
+  futuras mudanças;
+- analisar possibilidades de escala, segurança e manutenção;
+- validar o comportamento com PostgreSQL, Docker, Swagger e testes
+  automatizados.
+
+Durante o desenvolvimento, a preocupação não foi deixar a aplicação limitada a
+uma única branch ou a um protótipo difícil de evoluir. Por isso, foram
+considerados:
+
+- separação entre ambiente de desenvolvimento/testes e versão estável;
+- branch `dev/testes` para integração e validação das alterações;
+- branch `main` como referência para produção;
+- branches `feature/*` para mudanças isoladas;
+- testes automatizados para regras de negócio, endpoints e integração externa;
+- persistência de eventos para acompanhar as mudanças de situação;
+- separação entre a aplicação e o adaptador do provedor de pagamentos;
+- possibilidade futura de mensageria, autenticação com perfis, otimização de
+  índices e análise de fraude com Machine Learning.
+
+A IA acelerou a implementação e ajudou a explorar alternativas, mas as decisões
+de produto, os testes manuais, a identificação de problemas de UX, a revisão
+arquitetural e a definição dos próximos caminhos foram conduzidos com
+validação humana. O resultado buscou equilibrar velocidade de desenvolvimento
+com qualidade, clareza para o usuário e possibilidade de evolução.
 
 ## Próximos passos para produção
 
