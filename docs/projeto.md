@@ -26,6 +26,20 @@ reescrever pedidos, cobranças ou indicadores:
 - adaptadores isolam o provedor externo;
 - a interface consome somente os recursos da própria aplicação.
 
+## Organização do desenvolvimento
+
+O repositório também foi organizado para se aproximar de um fluxo de trabalho
+real:
+
+- `dev/testes`: ambiente de desenvolvimento e integração das alterações;
+- `feature/*`: branches curtas para funcionalidades ou correções específicas;
+- `main`: versão estável, destinada a representar o ambiente de produção.
+
+Essa separação permite validar uma mudança no ambiente de desenvolvimento antes
+de levá-la para a versão estável. Em um cenário de produção, cada branch
+principal poderia estar ligada a um ambiente próprio por meio de CI/CD, com
+configurações, banco de dados e credenciais separados.
+
 ## Próximos passos para produção
 
 O MVP está deliberadamente básico, mas a estrutura permite evoluir sem
