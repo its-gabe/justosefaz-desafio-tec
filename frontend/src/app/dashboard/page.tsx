@@ -137,13 +137,13 @@ export default function DashboardPage() {
               className="rounded-full bg-ink px-4 py-2 text-xs font-black uppercase tracking-[0.12em] text-paper"
               href="/dashboard"
             >
-              Dashboard
+              Painel
             </a>
             <a
               className="rounded-full border border-line px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] transition-colors hover:bg-ink hover:text-paper"
               href="/approvals"
             >
-              Aprovações
+              Aprovar cobranças
             </a>
             <a
               className="hidden rounded-full border border-line px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] transition-colors hover:bg-ink hover:text-paper sm:inline-flex"
@@ -343,8 +343,8 @@ export default function DashboardPage() {
               </h2>
             </div>
             <p className="max-w-xl text-sm leading-6 text-paper/60">
-              Os números vêm das transações persistidas no PostgreSQL. Como o
-              gateway está em staging, as aprovações são simuladas e auditadas localmente.
+              Os números vêm do histórico da operação. Como estamos em um
+              ambiente de testes, as confirmações são simuladas e ficam registradas.
             </p>
           </div>
           <div className="mt-7 grid gap-3 sm:grid-cols-3">
@@ -366,8 +366,8 @@ export default function DashboardPage() {
         </section>
 
         <footer className="flex flex-col gap-3 border-t border-line py-6 text-xs font-bold uppercase tracking-[0.12em] text-ink/45 sm:flex-row sm:items-center sm:justify-between">
-          <span>PayFlow Analytics / dashboard</span>
-          <span>Dados persistidos · PostgreSQL</span>
+          <span>PayFlow / visão da operação</span>
+          <span>Histórico de cobranças</span>
         </footer>
       </div>
     </main>

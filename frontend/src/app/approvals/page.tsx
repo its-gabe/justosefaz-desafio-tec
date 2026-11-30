@@ -101,7 +101,7 @@ export default function ApprovalsPage() {
             className="rounded-full border border-line px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] transition-colors hover:bg-ink hover:text-paper"
             href="/"
           >
-            Voltar ao dashboard
+            Voltar ao painel
           </a>
         </nav>
 
@@ -115,8 +115,8 @@ export default function ApprovalsPage() {
                 Aprove pagamentos com rastreabilidade.
               </h1>
               <p className="mt-6 max-w-2xl text-lg leading-8 text-ink/65">
-                Esta tela simula a confirmação do staging, chama o gateway e
-                registra a transição local antes de alimentar o dashboard.
+                Esta tela simula a confirmação no ambiente de testes e registra
+                a mudança de situação antes de atualizar o painel.
               </p>
             </div>
             <div className="rounded-[1.5rem] border border-line bg-white/55 p-5 shadow-card">
@@ -147,7 +147,7 @@ export default function ApprovalsPage() {
                 Fila de pagamentos
               </p>
               <h2 className="mt-2 text-2xl font-black tracking-[-0.04em]">
-                Revisão manual do sandbox
+                Revisão manual das cobranças de teste
               </h2>
             </div>
             <button
@@ -187,7 +187,7 @@ export default function ApprovalsPage() {
                   <div>
                     <p className="text-lg font-black">{formatCurrency(payment.amount)}</p>
                     <p className="mt-1 text-xs font-bold uppercase tracking-[0.12em] text-ink/45">
-                      {payment.method} · {payment.gateway}
+                      {payment.method} · Juntos Se Faz
                     </p>
                   </div>
                   {payment.status === "pending" ? (
@@ -209,14 +209,14 @@ export default function ApprovalsPage() {
             </div>
           ) : (
             <div className="p-12 text-center text-sm text-ink/55">
-              Nenhum pagamento foi criado ainda. Volte ao dashboard para iniciar um pedido.
+              Nenhum pagamento foi criado ainda. Volte ao painel para iniciar um pedido.
             </div>
           )}
         </section>
 
         <footer className="flex flex-col gap-3 border-t border-line py-6 text-xs font-bold uppercase tracking-[0.12em] text-ink/45 sm:flex-row sm:items-center sm:justify-between">
-          <span>PayFlow Analytics / approval workflow</span>
-          <span>Gateway staging · PostgreSQL</span>
+          <span>PayFlow / aprovação de cobranças</span>
+          <span>Ambiente de testes</span>
         </footer>
       </div>
     </main>

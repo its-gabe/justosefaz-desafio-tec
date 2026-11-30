@@ -34,7 +34,12 @@ MONTH_NAMES = (
 )
 
 
-@router.get("/summary", response_model=DashboardSummary)
+@router.get(
+    "/summary",
+    response_model=DashboardSummary,
+    summary="Resumo da operação",
+    description="Retorna os principais indicadores e as cobranças mais recentes.",
+)
 async def dashboard_summary(
     session: AsyncSession = Depends(get_db_session),
 ) -> DashboardSummary:
@@ -95,7 +100,15 @@ async def dashboard_summary(
     )
 
 
-@router.get("/analytics", response_model=DashboardAnalytics)
+@router.get(
+    "/analytics",
+    response_model=DashboardAnalytics,
+    summary="Análise por mês e por dia",
+    description=(
+        "Organiza as cobranças do período escolhido por situação e por dia. "
+        "Use year e month para trocar o período."
+    ),
+)
 async def dashboard_analytics(
     year: int | None = Query(default=None, ge=2000, le=2100),
     month: int | None = Query(default=None, ge=1, le=12),

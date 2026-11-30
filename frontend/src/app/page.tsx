@@ -179,7 +179,7 @@ export default function Home() {
               Aprovações
             </a>
             <span className="hidden rounded-full border border-line px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] sm:inline-flex">
-              Compra sandbox
+              Compra de teste
             </span>
           </div>
         </nav>
@@ -193,7 +193,7 @@ export default function Home() {
               Monte seu pedido. O resto fica rastreado.
             </h1>
             <p className="mt-7 max-w-xl text-lg leading-8 text-ink/65">
-              Escolha um produto, crie a cobrança em staging e acompanhe o
+              Escolha um produto, crie uma cobrança de teste e acompanhe o
               resultado na área de operação.
             </p>
           </div>
@@ -207,8 +207,8 @@ export default function Home() {
               <div className="rounded-2xl bg-ink p-4 text-paper">Pagamento</div>
             </div>
             <p className="mt-5 text-sm leading-6 text-ink/55">
-              O total é recalculado pelo backend e cada tentativa fica disponível
-              para aprovação e auditoria.
+              O total é conferido automaticamente e cada tentativa fica disponível
+              para aprovação e acompanhamento.
             </p>
           </div>
         </section>
@@ -227,7 +227,7 @@ export default function Home() {
                   Catálogo
                 </p>
                 <h2 className="mt-4 text-3xl font-black tracking-[-0.05em]">
-                  Escolha o que vai para o checkout.
+                  Escolha o que vai para a finalização.
                 </h2>
               </div>
               <span className="hidden rounded-full border border-line px-3 py-2 text-xs font-bold uppercase tracking-[0.12em] sm:block">
@@ -271,7 +271,7 @@ export default function Home() {
             </div>
             {!isLoading && !products.length ? (
               <div className="mt-8 rounded-2xl border border-dashed border-line p-8 text-center text-sm text-ink/60">
-                Nenhum produto ativo foi encontrado. Rode a migration inicial da API.
+                Nenhum produto disponível foi encontrado. Verifique a configuração inicial.
               </div>
             ) : null}
           </div>
@@ -373,7 +373,7 @@ export default function Home() {
                     value={method}
                   >
                     <option value="PIX">PIX</option>
-                    <option value="">Escolher no checkout</option>
+                    <option value="">Escolher depois</option>
                   </select>
                 </div>
               </div>
@@ -389,7 +389,7 @@ export default function Home() {
                 disabled={isSubmitting || !cart.length}
                 type="submit"
               >
-                {isSubmitting ? "Criando pagamento..." : "Criar pagamento sandbox"}
+                {isSubmitting ? "Criando pagamento..." : "Criar cobrança de teste"}
               </button>
             </form>
           </aside>
@@ -404,7 +404,7 @@ export default function Home() {
                   Pagamento {statusLabels[payment.status]?.toLowerCase() ?? payment.status}.
                 </h2>
                 <p className="mt-3 max-w-2xl leading-7 text-ink/60">
-                  Revise pagamentos pendentes na tela de aprovações. O dashboard
+                  Revise pagamentos pendentes na tela de aprovações. O painel
                   separa os resultados por mês e por dia.
                 </p>
               </div>
@@ -446,8 +446,8 @@ export default function Home() {
         ) : null}
 
         <footer className="flex flex-col gap-3 border-t border-line py-6 text-xs font-bold uppercase tracking-[0.12em] text-ink/45 sm:flex-row sm:items-center sm:justify-between">
-          <span>PayFlow Analytics / product checkout</span>
-          <span>FastAPI + Next.js + PostgreSQL</span>
+          <span>PayFlow / compra de produtos</span>
+          <span>Operação de pagamentos</span>
         </footer>
       </div>
     </main>

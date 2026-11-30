@@ -19,7 +19,16 @@ from app.services.payments import approve_payment, create_payment, find_payment,
 router = APIRouter(prefix="/payments", tags=["payments"])
 
 
-@router.post("", response_model=PaymentRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=PaymentRead,
+    status_code=status.HTTP_201_CREATED,
+    summary="Criar cobrança",
+    description=(
+        "Cria uma cobrança de teste para um pedido. "
+        "Envie uma chave Idempotency-Key para evitar duplicidade."
+    ),
+)
 async def create_payment_endpoint(
     data: PaymentCreate,
     response: Response,
@@ -41,7 +50,12 @@ async def create_payment_endpoint(
     return payment
 
 
-@router.get("", response_model=list[PaymentListItem])
+@router.get(
+    "",
+    response_model=list[PaymentListItem],
+    summary="Listar cobranças",
+    description="Lista as últimas cobranças registradas.",
+)
 async def list_payments(
     session: AsyncSession = Depends(get_db_session),
 ) -> list[PaymentListItem]:
@@ -49,7 +63,12 @@ async def list_payments(
     return [PaymentListItem.model_validate(payment) for payment in result.scalars().all()]
 
 
-@router.get("/{payment_id}", response_model=PaymentRead)
+@router.get(
+    "/{payment_id}",
+    response_model=PaymentRead,
+    summary="Consultar cobrança",
+    description="Retorna os detalhes de uma cobrança registrada.",
+)
 async def get_payment_endpoint(
     payment_id: UUID,
     session: AsyncSession = Depends(get_db_session),
@@ -60,7 +79,12 @@ async def get_payment_endpoint(
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
-@router.post("/{payment_id}/sync", response_model=PaymentRead)
+@router.post(
+    "/{payment_id}/sync",
+    response_model=PaymentRead,
+    summary="Atualizar situação",
+    description="Consulta o serviço de testes e atualiza a situação registrada.",
+)
 async def sync_payment_endpoint(
     payment_id: UUID,
     session: AsyncSession = Depends(get_db_session),
@@ -74,7 +98,15 @@ async def sync_payment_endpoint(
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
-@router.post("/{payment_id}/approve", response_model=PaymentRead)
+@router.post(
+    "/{payment_id}/approve",
+    response_model=PaymentRead,
+    summary="Confirmar cobrança",
+    description=(
+        "Confirma uma cobrança pendente no ambiente de testes e registra a "
+        "mudança para aparecer nos indicadores."
+    ),
+)
 async def approve_payment_endpoint(
     payment_id: UUID,
     session: AsyncSession = Depends(get_db_session),

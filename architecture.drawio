@@ -1,0 +1,58 @@
+<mxfile host="65bd71144e">
+    <diagram id="payflow-architecture" name="Arquitetura PayFlow">
+        <mxGraphModel dx="700" dy="790" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="title" value="PayFlow Analytics — fluxo de compra, cobrança e indicadores" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=24;fontStyle=1;fontColor=#17211f;" parent="1" vertex="1">
+                    <mxGeometry x="50" y="30" width="900" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="subtitle" value="O navegador conversa somente com a aplicação; as credenciais do serviço de pagamentos permanecem protegidas no servidor." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=14;fontColor=#5e6864;" parent="1" vertex="1">
+                    <mxGeometry x="50" y="70" width="1100" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="browser" value="Pessoa usuária&#10;&#10;Compra de produtos&#10;Painel de indicadores&#10;Confirmação de cobranças" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fffdf8;strokeColor=#d8d2c5;strokeWidth=2;fontColor=#17211f;fontSize=15;spacing=14;" parent="1" vertex="1">
+                    <mxGeometry x="60" y="230" width="220" height="150" as="geometry"/>
+                </mxCell>
+                <mxCell id="web" value="Aplicação web&#10;&#10;Next.js + TypeScript&#10;Catálogo e compra&#10;Gráficos e estados da tela" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#b9e7d0;strokeColor=#35534b;strokeWidth=2;fontColor=#17211f;fontSize=15;spacing=14;" parent="1" vertex="1">
+                    <mxGeometry x="370" y="210" width="250" height="190" as="geometry"/>
+                </mxCell>
+                <mxCell id="api" value="Aplicação de negócio&#10;&#10;FastAPI&#10;Pedidos e cobranças&#10;Idempotência e regras&#10;Indicadores por mês/dia" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#17211f;strokeColor=#17211f;strokeWidth=2;fontColor=#f4f0e8;fontSize=15;spacing=14;" parent="1" vertex="1">
+                    <mxGeometry x="720" y="190" width="270" height="230" as="geometry"/>
+                </mxCell>
+                <mxCell id="data" value="Banco de dados&#10;&#10;PostgreSQL&#10;Produtos&#10;Pedidos e itens&#10;Cobranças&#10;Eventos de situação" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff3d2;strokeColor=#c69d3c;strokeWidth=2;fontColor=#17211f;fontSize=15;spacing=14;" parent="1" vertex="1">
+                    <mxGeometry x="1080" y="150" width="250" height="190" as="geometry"/>
+                </mxCell>
+                <mxCell id="provider" value="Serviço de pagamentos&#10;&#10;Juntos Se Faz&#10;Ambiente de testes&#10;Criar cobrança&#10;Consultar / confirmar situação" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f9d5cb;strokeColor=#c55443;strokeWidth=2;fontColor=#17211f;fontSize=15;spacing=14;" parent="1" vertex="1">
+                    <mxGeometry x="1080" y="420" width="250" height="190" as="geometry"/>
+                </mxCell>
+                <mxCell id="events" value="Histórico da operação&#10;&#10;Cada mudança de situação é registrada&#10;e alimenta o painel mensal e diário." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#eef2ef;strokeColor=#91a39b;strokeWidth=2;fontColor=#17211f;fontSize=14;spacing=14;" parent="1" vertex="1">
+                    <mxGeometry x="720" y="500" width="270" height="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="flowlabel" value="Fluxo principal" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=17;fontStyle=1;fontColor=#f36f5d;" parent="1" vertex="1">
+                    <mxGeometry x="60" y="140" width="200" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="future" value="Evolução possível&#10;&#10;Mensageria + workers&#10;Autenticação e perfis&#10;Análise de fraude&#10;Observabilidade" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#ffffff;strokeColor=#8a9791;strokeWidth=2;fontColor=#5e6864;fontSize=14;spacing=14;" parent="1" vertex="1">
+                    <mxGeometry x="370" y="500" width="250" height="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="e1" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#35534b;strokeWidth=2;endArrow=block;endFill=1;fontSize=12;" parent="1" source="browser" target="web" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e2" value="JSON / HTTP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#35534b;strokeWidth=2;endArrow=block;endFill=1;fontSize=12;" parent="1" source="web" target="api" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e3" value="salva e consulta" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#c69d3c;strokeWidth=2;endArrow=both;endFill=1;fontSize=12;" parent="1" source="api" target="data" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e4" value="adaptação do serviço" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#c55443;strokeWidth=2;dashed=1;endArrow=block;endFill=1;fontSize=12;" parent="1" source="api" target="provider" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e5" value="eventos" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#91a39b;strokeWidth=2;endArrow=block;endFill=1;fontSize=12;" parent="1" source="api" target="events" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e6" value="próxima etapa" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;dashed=1;strokeColor=#8a9791;strokeWidth=2;endArrow=open;endFill=0;fontSize=12;" parent="1" source="api" target="future" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
