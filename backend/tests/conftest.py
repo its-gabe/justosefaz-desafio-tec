@@ -36,6 +36,16 @@ class FakeGateway:
             },
         )
 
+    async def approve_payment(self, external_id):
+        return GatewayPaymentResult(
+            external_id=external_id,
+            external_status="SUCCESS",
+            response={
+                "trade_no": external_id,
+                "trade_status": "SUCCESS",
+            },
+        )
+
 
 @pytest_asyncio.fixture
 async def session_factory() -> AsyncGenerator[async_sessionmaker[AsyncSession], None]:

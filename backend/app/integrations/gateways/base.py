@@ -76,3 +76,6 @@ class PaymentGateway(Protocol):
         merchant_reference: str | None = None,
     ) -> GatewayPaymentResult:
         ...
+
+    async def approve_payment(self, external_id: str) -> GatewayPaymentResult:
+        ...

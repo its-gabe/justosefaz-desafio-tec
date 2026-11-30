@@ -14,7 +14,7 @@ from app.services.errors import (
     PaymentConflictError,
     PaymentNotFoundError,
 )
-from app.services.payments import create_payment, find_payment, sync_payment
+from app.services.payments import approve_payment, create_payment, find_payment, sync_payment
 
 router = APIRouter(prefix="/payments", tags=["payments"])
 
@@ -70,5 +70,21 @@ async def sync_payment_endpoint(
         return await sync_payment(session, gateway, payment_id)
     except PaymentNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except PaymentGatewayError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@router.post("/{payment_id}/approve", response_model=PaymentRead)
+async def approve_payment_endpoint(
+    payment_id: UUID,
+    session: AsyncSession = Depends(get_db_session),
+    gateway: PaymentGateway = Depends(get_payment_gateway),
+) -> PaymentRead:
+    try:
+        return await approve_payment(session, gateway, payment_id)
+    except PaymentNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except PaymentConflictError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except PaymentGatewayError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc

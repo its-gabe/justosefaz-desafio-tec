@@ -184,6 +184,50 @@ async def sync_payment(
     return serialize_payment(payment)
 
 
+async def approve_payment(
+    session: AsyncSession,
+    gateway: PaymentGateway,
+    payment_id: UUID,
+) -> PaymentRead:
+    payment = await get_payment(session, payment_id)
+    if payment is None:
+        raise PaymentNotFoundError("Pagamento não encontrado.")
+    if payment.status == PaymentStatus.APPROVED.value:
+        return serialize_payment(payment)
+    if payment.status in {
+        PaymentStatus.REJECTED.value,
+        PaymentStatus.CANCELLED.value,
+        PaymentStatus.EXPIRED.value,
+    }:
+        raise PaymentConflictError("Este pagamento não pode mais ser aprovado.")
+    if not payment.gateway_payment_id:
+        raise PaymentConflictError("O pagamento ainda não possui referência externa.")
+
+    result = await gateway.approve_payment(payment.gateway_payment_id)
+    new_status = map_payment_status(result.external_status)
+    if new_status != PaymentStatus.APPROVED.value:
+        raise PaymentGatewayError("O gateway não confirmou a aprovação do pagamento.")
+
+    previous_status = payment.status
+    apply_payment_status(payment, new_status)
+    payment.external_status = result.external_status
+    session.add(
+        PaymentEvent(
+            payment=payment,
+            source="APPROVAL",
+            event_type="payment.approved",
+            previous_status=previous_status,
+            new_status=payment.status,
+            external_status=payment.external_status,
+            payload=result.response,
+            event_key=f"approval:{payment.id}",
+        )
+    )
+    await session.commit()
+    await session.refresh(payment)
+    return serialize_payment(payment)
+
+
 def sanitize_webhook_payload(payload: dict[str, Any]) -> dict[str, Any]:
     allowed_fields = {
         "trade_no",

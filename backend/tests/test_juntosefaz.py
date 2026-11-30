@@ -128,3 +128,42 @@ async def test_juntosefaz_query_by_reference_reads_data_list(monkeypatch) -> Non
 
     assert result.external_id == "payments_test"
     assert result.external_status == "approved"
+
+
+async def test_juntosefaz_approve_uses_documented_action(monkeypatch) -> None:
+    class StubResponse:
+        status_code = 200
+        is_error = False
+
+        def json(self) -> dict[str, object]:
+            return {
+                "id": "payments_test",
+                "type": "payments",
+                "status": "approved",
+                "environment": "staging",
+                "simulated": True,
+            }
+
+    class StubClient:
+        def __init__(self, **kwargs) -> None:
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args) -> None:
+            return None
+
+        async def request(self, method: str, url: str, **kwargs):
+            assert method == "POST"
+            assert url.endswith("/payments/payments_test/approve")
+            assert kwargs["json"] == {"reason": "Aprovacao manual no workspace sandbox"}
+            return StubResponse()
+
+    monkeypatch.setattr("app.integrations.gateways.juntosefaz.httpx.AsyncClient", StubClient)
+    gateway = JuntosSeFazGateway(Settings(juntosefaz_api_token=SecretStr("token-test")))
+
+    result = await gateway.approve_payment("payments_test")
+
+    assert result.external_id == "payments_test"
+    assert result.external_status == "approved"

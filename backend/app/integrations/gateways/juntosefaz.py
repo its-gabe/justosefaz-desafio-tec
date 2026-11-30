@@ -90,6 +90,15 @@ class JuntosSeFazGateway:
             fallback_external_id=external_id or merchant_reference,
         )
 
+    async def approve_payment(self, external_id: str) -> GatewayPaymentResult:
+        self._ensure_configured()
+        data = await self._request(
+            "POST",
+            f"/payments/{quote(external_id, safe='')}/approve",
+            json_payload={"reason": "Aprovacao manual no workspace sandbox"},
+        )
+        return self._parse_result(data, fallback_external_id=external_id)
+
     async def _request(
         self,
         method: str,

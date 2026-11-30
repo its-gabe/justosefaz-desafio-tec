@@ -47,6 +47,32 @@ export type DashboardSummary = {
   }>;
 };
 
+export type DashboardAnalytics = {
+  year: number;
+  month: number;
+  month_label: string;
+  total_transactions: number;
+  approved_transactions: number;
+  pending_transactions: number;
+  not_approved_transactions: number;
+  gross_amount: string;
+  approved_amount: string;
+  approval_rate: string;
+  status_breakdown: Array<{
+    status: string;
+    label: string;
+    count: number;
+    amount: string;
+  }>;
+  daily: Array<{
+    date: string;
+    label: string;
+    total: number;
+    approved: number;
+    pending: number;
+    not_approved: number;
+  }>;
+};
 export type CustomerDetails = {
   name?: string;
   email?: string;
@@ -103,6 +129,14 @@ export function getDashboardSummary(): Promise<DashboardSummary> {
   return request<DashboardSummary>("/api/v1/dashboard/summary");
 }
 
+export function getDashboardAnalytics(year: number, month: number): Promise<DashboardAnalytics> {
+  return request<DashboardAnalytics>(`/api/v1/dashboard/analytics?year=${year}&month=${month}`);
+}
+
+export function getPayments(): Promise<Payment[]> {
+  return request<Payment[]>("/api/v1/payments");
+}
+
 export function createOrder(items: Array<{ product_id: string; quantity: number }>): Promise<Order> {
   return request<Order>("/api/v1/orders", {
     method: "POST",
@@ -129,6 +163,12 @@ export function createPayment(
 
 export function syncPayment(paymentId: string): Promise<Payment> {
   return request<Payment>(`/api/v1/payments/${paymentId}/sync`, {
+    method: "POST",
+  });
+}
+
+export function approvePayment(paymentId: string): Promise<Payment> {
+  return request<Payment>(`/api/v1/payments/${paymentId}/approve`, {
     method: "POST",
   });
 }
